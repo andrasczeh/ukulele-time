@@ -154,8 +154,17 @@ const save=()=>{try{localStorage.setItem('uke',JSON.stringify(S))}catch(e){}};
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
 // sound: plucked string
-let ac,bufs={};
-function audio(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+let ac,bufs={},mic=null;
+// iOS can cut the sound off for good after a lock, a call or microphone use, so start a new audio context after those.
+let stale=false,seenAt=0,seenT=-1;
+const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};   // 'playback' also plays in silent mode
+function audio(){const now=performance.now();
+ if(ac&&ac.state==='running'&&now-seenAt>500){if(ac.currentTime===seenT)stale=true;seenAt=now;seenT=ac.currentTime}   // claims to run, but its clock has stopped
+ if(!ac||ac.state==='closed'||stale&&!mic){const old=ac;if(!mic)session('playback');ac=new(window.AudioContext||window.webkitAudioContext)();stale=false;seenAt=now;seenT=-1;
+  const me=ac;me.addEventListener('statechange',()=>{if(me===ac&&me.state==='interrupted')stale=true});if(old&&old.state!=='closed')old.close().catch(()=>{})}
+ if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+// iOS only lets sound start when a finger lifts, not when it lands
+for(const t of['pointerup','touchend','click','keydown'])document.addEventListener(t,()=>{if(ac&&(stale||ac.state!=='running'))audio()},true);
 function pluck(m,delay=0,vol=.5){const a=audio();if(!bufs[m]){
   const f=440*2**((m-69)/12),sr=a.sampleRate,n=sr*1.8|0,b=a.createBuffer(1,n,sr),d=b.getChannelData(0),p=sr/f-.5,k=Math.floor(p),fr=p-k;
   const seed=[];let l=0;for(let i=0;i<=k+1;i++){l=l*.55+(Math.random()*2-1)*.45;seed.push(l)}
@@ -188,7 +197,7 @@ let timer=0,playing=null;
 function stop(){clearTimeout(timer);playing=null;if(mic)micOff()}
 function loop(name,fn){stop();audio();playing=name;let next=performance.now();const run=()=>{const wait=fn();if(wait==null){stop();render();return}next=Math.max(next+wait,performance.now());timer=setTimeout(run,next-performance.now())};run()}
 const beat=()=>60000/S.bpm;
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||mic)){stop();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;stale=true;if(playing||mic){stop();render()}});
 
 const tempo=()=>'<label for="bpm">'+W.speed+' <input id="bpm" type="range" min="40" max="120" step="5" value="'+S.bpm+'"><b id="bpmv">'+S.bpm+'</b></label>';
 const parse=l=>l.split(' ').map(t=>{const[n,b,y]=t.split(':');return{p:POS[n],b:+b,y}});
@@ -248,7 +257,7 @@ function playGame(){$('play').textContent=W.stop;if(S.game==='freeze'){let left=
  else{let p=-1;loop('game',()=>{let n;do n=Math.random()*4|0;while(n===p);p=n;pic(n);$('big').textContent=W.moods[n][0];$('how').textContent=W.moods[n][1];face(true);[0,4,7,12].forEach((x,j)=>pluck(60+x,j*.09,.35));return 8000})}}
 
 // tuner
-let mic=null,micBusy=false,micSrc=null,heardNotes=[];
+let micBusy=false,micSrc=null,heardNotes=[];
 const MODES=hosted?['ear']:['auto','one','notes','ear'];
 const strName=s=>s===3&&S.low?'G':NAMES[s];
 function tune(){const M=MODES.includes(S.tmode)?S.tmode:MODES[0],on=!!mic,btn=(s,extra)=>'<button data-tone="'+s+'"'+extra+' style="background:'+COL[s]+';border-color:'+COL[s]+';color:#fff;min-width:60px">'+strName(s)+'</button>';
@@ -260,11 +269,11 @@ function tune(){const M=MODES.includes(S.tmode)?S.tmode:MODES[0],on=!!mic,btn=(s
  +(M==='ear'?'':'<div class="row"><button class="go" id="mic">'+(on?W.micStop:W.mic)+'</button></div><p id="err" role="alert"></p><div id="listen"'+(on?'':' hidden')+'><div id="level" role="img" aria-label="'+W.level+'"><i></i></div><div id="big" aria-live="off">–</div><p id="heard" aria-live="off">'+W.listening+'</p><div id="meter"><i></i></div>'+(M==='notes'?'<div id="trail" class="row"></div>':'')+'</div>'+(W.hint[M]?'<p>'+W.hint[M]+'</p>':''))
  +(M==='notes'?'':'<div class="row"><button data-low="0" aria-pressed="'+!S.low+'">'+W.normal+'</button><button data-low="1" aria-pressed="'+S.low+'">'+W.low+'</button></div><p class="tip">'+W.tuneTip+'</p>')
  +'<p>'+W.silent+'</p>'}
-function micOff(){mic.getTracks().forEach(t=>t.stop());micSrc?.disconnect();mic=micSrc=null;const b=$('mic');if(b){b.textContent=W.mic;$('listen').hidden=true}}
-async function micOn(){if(micBusy)return;micBusy=true;const a=audio();$('err').textContent='';let st;
- try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){if($('err'))$('err').textContent=W.blocked;return}finally{micBusy=false}
- if(!$('mic')){st.getTracks().forEach(t=>t.stop());return}
- audio();mic=st;tune();$('listen').scrollIntoView({block:'center'});
+function micOff(){mic.getTracks().forEach(t=>t.stop());micSrc?.disconnect();mic=micSrc=null;stale=true;session('playback');const b=$('mic');if(b){b.textContent=W.mic;$('listen').hidden=true}}
+async function micOn(){if(micBusy)return;micBusy=true;audio();session('play-and-record');$('err').textContent='';let st;
+ try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){session('playback');if($('err'))$('err').textContent=W.blocked;return}finally{micBusy=false}
+ if(!$('mic')){st.getTracks().forEach(t=>t.stop());session('playback');stale=true;return}
+ mic=st;const a=audio();tune();$('listen').scrollIntoView({block:'center'});
  // iPhones give a very quiet signal here, so the limits below are low on purpose
  const hp=a.createBiquadFilter(),an=a.createAnalyser();hp.type='highpass';hp.frequency.value=130;an.fftSize=FN;
  micSrc=a.createMediaStreamSource(st);micSrc.connect(hp).connect(an);
