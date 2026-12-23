@@ -246,7 +246,7 @@ async function micOn(){if(micBusy)return;micBusy=true;const a=audio();$('err').t
   $('level').firstChild.style.width=Math.max(0,Math.min(100,(20*Math.log10(v+1e-6)+80)*1.7))+'%';
   if(v>avg*2.2&&v>.0003&&now-hitAt>350){run=[];fresh=true;hitAt=now}avg=avg*.7+v*.3;   // a new pluck
   if(now-hitAt<150)return;                                   // let the old note leave the window
-  const f=v>.0001?pitch(d,a.sampleRate):0;run.push(f?69+12*Math.log2(f/440):0);if(run.length>5)run.shift();
+  const f=v>.0001?pitch(d,a.sampleRate,S.tmode==='notes'?1000:500,now-hitAt>400):0   /* open strings stay below 500 Hz, so an overtone of C is never taken for A */;run.push(f?69+12*Math.log2(f/440):0);if(run.length>5)run.shift();
   const m=run.at(-1),same=m?run.filter(x=>Math.abs(x-m)<.5).sort((x,y)=>x-y):[];
   if(same.length>2){lastAt=now;noisy=0;$('listen').className='';show(same[same.length>>1],fresh);fresh=false;return}
   if(now-lastAt<900)return;
@@ -266,17 +266,18 @@ function show(m,fresh){let c;
 const FN=8192,fr=new Float32Array(FN),fi=new Float32Array(FN),mag=new Float32Array(FN/2);
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
  for(let L=2;L<=n;L<<=1){const a=-2*Math.PI/L,H=L>>1;for(let k=0;k<H;k++){const c=Math.cos(a*k),s=Math.sin(a*k);for(let i=k;i<n;i+=L){const x=re[i+H]*c-im[i+H]*s,y=re[i+H]*s+im[i+H]*c;re[i+H]=re[i]-x;im[i+H]=im[i]-y;re[i]+=x;im[i]+=y}}}}
-function pitch(d,sr){return repeat(d,sr)||overtones(d,sr)}
-function repeat(d,sr){const N=2048,lo=sr/1000|0,hi=Math.ceil(sr/150),o=d.length-N-hi-2,r=[];let best=0;
+// top: the highest note to accept, in Hz. settled: false just after a pluck, when only a clean reading counts.
+function pitch(d,sr,top=1000,settled=true){return repeat(d,sr,top)||(settled?overtones(d,sr,top):0)}
+function repeat(d,sr,top){const N=2048,lo=sr/top|0,hi=Math.ceil(sr/150),o=d.length-N-hi-2,r=[];let best=0;
  for(let l=lo;l<=hi;l++){let c=0,q=0;for(let i=o;i<o+N;i++){c+=d[i]*d[i+l];q+=d[i]*d[i]+d[i+l]*d[i+l]}r[l]=2*c/q;if(l>lo&&r[l]>best&&r[l]>=r[l-1])best=r[l]}
  if(best<.88)return 0;for(let l=lo+1;l<hi;l++)if(r[l]>best*.95&&r[l]>=r[l-1]&&r[l]>=r[l+1]){const den=r[l-1]-2*r[l]+r[l+1];return sr/(l+(den?(r[l-1]-r[l+1])/(2*den):0))}return 0}
-function overtones(d,sr){for(let i=0;i<FN;i++){fr[i]=d[i]*(.5-.5*Math.cos(2*Math.PI*i/FN));fi[i]=0}fft(fr,fi);for(let i=0;i<FN/2;i++)mag[i]=Math.hypot(fr[i],fi[i]);
+function overtones(d,sr,top){for(let i=0;i<FN;i++){fr[i]=d[i]*(.5-.5*Math.cos(2*Math.PI*i/FN));fi[i]=0}fft(fr,fi);for(let i=0;i<FN/2;i++)mag[i]=Math.hypot(fr[i],fi[i]);
  const hz=sr/FN,at=b=>{b=Math.round(b);return b+2<FN/2?Math.max(mag[b-1],mag[b],mag[b+1]):0},all=[...mag.slice(Math.floor(180/hz),Math.ceil(2500/hz))].sort((a,b)=>a-b),mid=all[all.length>>1]+1e-9;
  // real peaks, placed between bins
  const pk=[];for(let b=Math.floor(180/hz);b<3000/hz;b++)if(mag[b]>mag[b-1]&&mag[b]>=mag[b+1]&&mag[b]>mid*5){const l=Math.log(mag[b-1]+1e-12),c=Math.log(mag[b]),r=Math.log(mag[b+1]+1e-12);pk.push([(b+.5*(l-r)/(l-2*c+r))*hz,mag[b]])}
  pk.sort((x,y)=>y[1]-x[1]);pk.length=Math.min(pk.length,8);if(!pk.length||pk[0][1]<mid*7)return 0;
  // Each peak may be the note or one of its overtones. The right note has energy on its overtones and little halfway between them.
- let best=0,f0=0;for(const[p]of pk)for(let k=1;k<5;k++){const f=p/k;if(f<180||f>1000)continue;let s=0;
+ let best=0,f0=0;for(const[p]of pk)for(let k=1;k<5;k++){const f=p/k;if(f<180||f>top)continue;let s=0;
   for(let h=1,w=1;h<7;h++,w*=.8)s+=w*(Math.sqrt(at(f*h/hz))-.6*Math.sqrt(at(f*(h-.5)/hz)));
   if(s>best*1.001){best=s;f0=f}}
  if(!f0)return 0;
