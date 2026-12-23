@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Ukulele time</title>
 <meta name="claude:search" content="A ukulele practice app for young children and a parent. Tap or strum an on-screen ukulele neck, follow nine short lessons with chord diagrams and simple songs, play strum-and-freeze games, and tune the strings by ear. Bright yellow, teal and coral, with colour-coded strings. Also known as a kids' ukulele trainer, chord trainer or tuner.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffc93c">
 <!--PWA--><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><!--/PWA-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
@@ -22,13 +22,13 @@ button:disabled{opacity:.4}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center;max-width:1100px;margin:auto;padding:14px 16px 8px}
+header{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center;max-width:1100px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
 h1{font-size:32px}
 #week{display:flex;gap:5px;align-items:center;font-size:14px}
 #week i{width:18px;height:18px;border-radius:50%;border:2px solid var(--main)}#week i.on{background:var(--hot);border-color:var(--hot)}
 #tools{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 #lang{font:inherit;font-weight:700;font-size:16px;color:var(--ink);background:var(--card);min-height:44px;padding:4px 10px;border:2px solid var(--main);border-radius:22px;cursor:pointer}
-main{max-width:1100px;margin:auto;padding:0 16px 100px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+main{max-width:1100px;margin:auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(86px + var(--low)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 #stage{border-radius:28px;background:#0f6b73;display:flex;justify-content:center;overflow:hidden;transition:background .2s}
 #stage svg{display:block;width:100%;height:min(38vh,420px);min-height:270px}
 #neck{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -84,7 +84,9 @@ label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}input[type=range]{
 #level{height:8px;border-radius:4px;background:var(--line);overflow:hidden}#level i{display:block;height:100%;width:0;background:var(--main)}
 #trail{min-height:44px}#trail span{min-width:44px;padding:6px 10px;border-radius:14px;border:2px solid var(--main);text-align:center;font-weight:700}#trail span:last-child{background:var(--main);color:var(--on)}
 #ts .pick{opacity:.55}#ts .pick[aria-pressed=true]{opacity:1;outline:3px solid var(--ink);outline-offset:3px}
-nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px max(12px,env(safe-area-inset-right,0px)) var(--low) max(12px,env(safe-area-inset-left,0px))}
+/* keep the buttons clear of the iPhone home bar */
+:root{--low:max(14px,calc(env(safe-area-inset-bottom,0px) + 8px))}@media(display-mode:standalone) and (pointer:coarse){:root{--low:max(30px,calc(env(safe-area-inset-bottom,0px) + 8px))}}
 nav button{flex:1;max-width:190px;border-color:transparent;padding:6px}
 </style>
 <section id="panel"></section>
