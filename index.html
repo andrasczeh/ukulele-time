@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ukulele time</title>
+<meta name="claude:search" content="A ukulele practice app for young children and a parent. Tap or strum an on-screen ukulele neck, follow nine short lessons with chord diagrams and simple songs, play strum-and-freeze games, and tune the strings by ear. Bright yellow, teal and coral, with colour-coded strings. Also known as a kids' ukulele trainer, chord trainer or tuner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc93c">
+<!--PWA--><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><!--/PWA-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc93c,#0a2f3b);--ink:light-dark(#0b3440,#fff3cf);--card:light-dark(#fff8e3,#124352);--line:light-dark(#0b344033,#fff3cf33);--main:light-dark(#0b3440,#ffc93c);--on:light-dark(#fff8e3,#0b3440);--hot:#d93a2f;
+--s0:#7b4bd0;--s1:#d93a2f;--s2:#1670bd;--s3:#17794f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo 2",ui-rounded,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{line-height:1.1;font-weight:800}
+button{font:inherit;font-weight:700;color:inherit;min-height:46px;padding:6px 18px;border:2px solid var(--main);border-radius:24px;background:transparent;cursor:pointer;touch-action:manipulation}
+button.go,button[aria-pressed=true],button[aria-current]{background:var(--main);color:var(--on)}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center;max-width:1100px;margin:auto;padding:14px 16px 8px}
+h1{font-size:32px}
+#week{display:flex;gap:5px;align-items:center;font-size:14px}
+#week i{width:18px;height:18px;border-radius:50%;border:2px solid var(--main)}#week i.on{background:var(--hot);border-color:var(--hot)}
+main{max-width:1100px;margin:auto;padding:0 16px 100px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#stage{border-radius:28px;background:#0f6b73;display:flex;justify-content:center;overflow:hidden;transition:background .2s}
+#stage svg{display:block;width:100%;height:min(38vh,420px);min-height:270px}
+#neck{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+#stage.stop{background:#d93a2f}
+.str.hit{animation:wob .35s}@keyframes wob{20%{transform:translateX(4px)}50%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+#buddy g.dance{animation:sway .6s ease-in-out infinite alternate;transform-origin:200px 330px}@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@media(min-width:760px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#stage{position:sticky;top:12px}#stage svg{height:min(72vh,600px)}}
+</style>
+<header><h1>Ukulele time</h1><div id="week"></div></header>
+<main>
+<div id="stage">
+<svg id="neck" viewBox="0 0 320 400" role="img" aria-label="Ukulele neck. Tap or swipe across the strings to play."></svg>
+<svg id="buddy" viewBox="0 0 400 400" role="img" aria-label="A dancing ukulele" hidden>
+<ellipse cx="200" cy="376" rx="110" ry="14" fill="#0b344055"/>
+<g id="bud"><rect x="180" y="40" width="40" height="150" rx="6" fill="#4a2a1a"/><path d="M172 12h56l-6 46h-44z" fill="#ffc93c"/>
+<g fill="#fff8e3"><circle cx="168" cy="26" r="6"/><circle cx="168" cy="44" r="6"/><circle cx="232" cy="26" r="6"/><circle cx="232" cy="44" r="6"/></g>
+<path d="M200 150c-62 0-78 34-66 70-42 24-46 146 66 146s108-122 66-146c12-36-4-70-66-70z" fill="#f08a3c"/>
+<path d="M250 170c22 14 24 34 16 50 42 24 46 146-66 146 84-20 84-108 50-140 12-22 10-40 0-56z" fill="#cf6420"/>
+<g id="open"><circle cx="172" cy="232" r="13" fill="#fff"/><circle cx="228" cy="232" r="13" fill="#fff"/><circle cx="174" cy="234" r="7" fill="#0b3440"/><circle cx="226" cy="234" r="7" fill="#0b3440"/><circle cx="200" cy="288" r="27" fill="#0b3440"/><path d="M182 304q18-14 36 0-18 18-36 0z" fill="#d93a2f"/></g>
+<g id="shut" fill="none" stroke="#0b3440" stroke-width="6" stroke-linecap="round"><path d="M160 234q12 10 24 0M216 234q12 10 24 0M184 286h32"/></g></g></svg>
+</div>
+<style>
+#panel{display:grid;gap:16px}
+h2{font-size:30px}
+.say{font-size:19px;max-width:34em}
+#path{display:flex;gap:8px;overflow-x:auto;padding:4px}
+#path button{flex:none;width:46px;padding:0;border-radius:50%}
+#path button.done:not([aria-current]){background:var(--hot);border-color:var(--hot);color:#fff}
+.tip{background:var(--card);border-radius:18px;padding:12px 16px}
+.lines{display:grid;gap:8px}.line{display:flex;flex-wrap:wrap;gap:5px}
+.line button{min-width:46px;padding:3px 7px;border-radius:14px;border:3px solid transparent;color:#fff;line-height:1.15;font-size:16px}
+.line small{display:block;font-size:13px;font-weight:500}
+.line button.now{border-color:var(--ink);transform:translateY(-4px)}
+#big{font-size:clamp(44px,11vw,84px);font-weight:800;line-height:1}
+#beats{display:flex;gap:10px}#beats i{width:26px;height:26px;border-radius:50%;border:3px solid var(--main)}#beats i.on{background:var(--hot);border-color:var(--hot)}
+label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}input[type=range]{accent-color:var(--hot);width:min(240px,100%);height:44px}
+#meter{height:22px;border-radius:12px;background:var(--card);position:relative}#meter i{position:absolute;left:50%;top:-5px;width:8px;height:32px;margin-left:-4px;border-radius:4px;background:var(--hot)}#meter::before{content:"";position:absolute;left:44%;width:12%;height:100%;background:#17794f;border-radius:6px}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:190px;border-color:transparent;padding:6px}
+</style>
+<section id="panel"></section>
+</main>
+<nav aria-label="Sections"><button data-tab="learn">Learn</button><button data-tab="games">Little ones</button><button data-tab="tune">Tune</button></nav>
+<script>
+{
+const $=i=>document.getElementById(i),panel=$('panel'),neck=$('neck');
+const hosted=!!window.claude||self!==top;           // inside Claude: no microphone, no service worker
+const NAMES=['G','C','E','A'],BASE=[67,60,64,69],COL=['var(--s0)','var(--s1)','var(--s2)','var(--s3)'];
+const CH={C:{f:[0,0,0,3],g:[0,0,0,3]},Am:{f:[2,0,0,0],g:[2,0,0,0]},F:{f:[2,0,1,0],g:[2,0,1,0]}};
+const POS={G4:[2,3],C:[1,0],D:[1,2],E:[2,0],F:[2,1],G:[2,3],A:[3,0],B:[3,2],c:[3,3],g:[0,0]};
+// note:beats:syllable
+const SONGS={
+boci:['C:.5:Bo E:.5:ci C:.5:bo E:.5:ci G:1:tar G:1:ka','C:.5:se E:.5:fü C:.5:le E:.5:se G:1:far G:1:ka','c:.5:o B:.5:da A:.5:me G:.5:gyünk F:1:lak A:1:ni','G:.5:a F:.5:hol E:.5:te D:.5:jet C:1:kap C:1:ni'],
+janos:['C:1:Já D:1:nos E:1:bá C:1:csi C:1:Já D:1:nos E:1:bá C:1:csi','E:1:kel F:1:jen G:2:fel E:1:kel F:1:jen G:2:fel','G:.5:szól A:.5:nak G:.5:a F:.5:ha E:1:ran C:1:gok G:.5:szól A:.5:nak G:.5:a F:.5:ha E:1:ran C:1:gok','C:1:bim g:1:bam C:2:bom C:1:bim g:1:bam C:2:bom']};
+const STEPS=[
+{t:'Strum the open strings',s:'Brush down across all four strings with your thumb, once on every beat.',tip:'Parent: hold the neck for them at first. A steady beat matters more than a nice sound.',seq:['open']},
+{t:'Your first chord: C',s:'Put your ring finger on the third fret of the green A string. Strum all four strings.',tip:'Parent: if a string buzzes, move the fingertip closer to the fret wire, and press with the tip.',seq:['C']},
+{t:'Sing János bácsi',s:'Hold C the whole time and strum on every beat while you sing.',tip:'Press play to hear the tune. It is also called Frère Jacques.',seq:['C'],song:'janos',hold:'C'},
+{t:'Boci, boci tarka: line one',s:'Pick one string at a time. The colour tells you which string.',tip:'The only finger you need is on the third fret of the blue E string, for “tarka”.',song:'boci',lines:1},
+{t:'The whole Boci song',s:'Learn lines three and four slowly, then join everything together.',tip:'Lines three and four are much harder. You can sing or play them on your own ukulele.',song:'boci'},
+{t:'New chord: Am',s:'Put your middle finger on the second fret of the purple G string.',tip:'Am sounds sadder than C. Ask which one they like more.',seq:['Am']},
+{t:'Switch between C and Am',s:'Four strums on C, then four on Am. Get your finger ready early.',tip:'Too fast? Slow the beat down, or play one chord each and take turns.',seq:['C','Am']},
+{t:'New chord: F',s:'Keep the Am finger down. Add your pointing finger on the first fret of the blue E string.',tip:'This is their first two-finger chord. Expect it to take a few weeks.',seq:['F']},
+{t:'Three chords in a row',s:'C, Am, F, then back to C. Make up your own words on top.',tip:'Many pop songs use these chords plus G. That makes G7 the next one to learn.',seq:['C','Am','F','C']}];
+const MOODS=[['Loud like a bear','Big, strong strums'],['Quiet like a mouse','Tickle the strings with one finger'],['Fast like a rabbit','Quick little strums'],['Slow like a snail','One strum… then wait']];
+
+let S={tab:'learn',step:0,done:[],days:[],bpm:70,snd:true,low:false,game:'freeze'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('uke')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('uke',JSON.stringify(S))}catch(e){}};
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+// sound: plucked string
+let ac,bufs={};
+function audio(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+function pluck(m,delay=0,vol=.5){const a=audio();if(!bufs[m]){
+  const f=440*2**((m-69)/12),sr=a.sampleRate,n=sr*1.8|0,b=a.createBuffer(1,n,sr),d=b.getChannelData(0),p=sr/f-.5,k=Math.floor(p),fr=p-k;
+  const seed=[];let l=0;for(let i=0;i<=k+1;i++){l=l*.55+(Math.random()*2-1)*.45;seed.push(l)}
+  const y=i=>i<0?0:d[i];
+  for(let i=0;i<n;i++){d[i]=i<=k+1?seed[i]:.997*((1-fr)*.5*(y(i-k)+y(i-k-1))+fr*.5*(y(i-k-1)+y(i-k-2)))}
+  let mx=0;for(const v of d)mx=Math.max(mx,Math.abs(v));for(let i=0;i<n;i++)d[i]*=Math.min(1,(n-i)/4000)/mx;bufs[m]=b}
+  const s=a.createBufferSource(),g=a.createGain();s.buffer=bufs[m];g.gain.value=vol;s.connect(g).connect(a.destination);s.start(a.currentTime+delay)}
+const midi=(s,f)=>BASE[s]+f-(s===3&&S.low&&S.tab!=='learn'?2:0);
+function hit(s){const e=neck.querySelector('[data-s="'+s+'"]');if(e){e.classList.remove('hit');e.getBoundingClientRect();e.classList.add('hit')}}
+function strum(f,v=.32){f.forEach((x,s)=>{pluck(midi(s,x),s*.022,v);hit(s)})}
+
+// neck
+const X=s=>55+s*70,NUT=52,FH=82;let shape=null,mark=null;
+function draw(){const names=S.low&&S.tab!=='learn'?['G','C','E','G']:NAMES;let h='<rect x="20" y="0" width="280" height="400" fill="#5b3420"/><rect x="286" y="0" width="14" height="400" fill="#3f2214"/><rect x="20" y="0" width="280" height="'+NUT+'" fill="#2b170d"/><rect x="20" y="'+(NUT-7)+'" width="280" height="9" fill="#fff3cf"/>';
+ for(let i=1;i<=4;i++)h+='<rect x="20" y="'+(NUT+i*FH-3)+'" width="280" height="5" fill="#d9c9a0"/><text x="10" y="'+(NUT+i*FH-FH/2+6)+'" text-anchor="middle" font-size="17" font-weight="700" fill="#fff8e3">'+i+'</text>';
+ names.forEach((n,s)=>{h+='<g class="str" data-s="'+s+'"><rect x="'+(X(s)-2)+'" y="'+(NUT-4)+'" width="'+(s===1?6:4)+'" height="360" fill="#fff8e3"/></g><circle cx="'+X(s)+'" cy="22" r="17" style="fill:'+COL[s]+'"/><text x="'+X(s)+'" y="29" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">'+n+'</text>'});
+ const dot=(s,f,t)=>f?'<circle cx="'+X(s)+'" cy="'+(NUT+f*FH-FH/2)+'" r="27" fill="#ffc93c" stroke="#0b3440" stroke-width="4"/><text x="'+X(s)+'" y="'+(NUT+f*FH-FH/2+9)+'" text-anchor="middle" font-size="26" font-weight="800" fill="#0b3440">'+t+'</text>':'<circle cx="'+X(s)+'" cy="22" r="20" fill="none" stroke="#ffc93c" stroke-width="5"/>';
+ if(shape)CH[shape].f.forEach((f,s)=>{if(f)h+=dot(s,f,CH[shape].g[s])});
+ if(mark)h+=dot(mark[0],mark[1],mark[1]);
+ neck.innerHTML=h}
+let last=-1,downOn=false;
+function at(e){const m=neck.getScreenCTM();if(!m)return null;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());const s=Math.round((p.x-55)/70);if(p.x<15||p.x>305||s<0||s>3)return null;return[s,p.y<NUT?0:Math.min(4,Math.ceil((p.y-NUT)/FH))]}
+function touch(e){const p=at(e);if(!p||p[0]===last)return;last=p[0];const f=shape?CH[shape].f[p[0]]:S.tab==='tune'?0:p[1]>3?0:p[1];pluck(midi(p[0],f));hit(p[0])}
+neck.addEventListener('pointerdown',e=>{downOn=true;last=-1;try{neck.setPointerCapture(e.pointerId)}catch(x){}touch(e)});
+neck.addEventListener('pointermove',e=>{if(downOn)touch(e)});
+for(const t of['pointerup','pointercancel'])neck.addEventListener(t,()=>{downOn=false;last=-1});
+
+// one player at a time
+let timer=0,playing=null;
+function stop(){clearTimeout(timer);playing=null;if(mic)micOff()}
+function loop(name,fn){stop();audio();playing=name;let next=performance.now();const run=()=>{const wait=fn();if(wait==null){stop();render();return}next=Math.max(next+wait,performance.now());timer=setTimeout(run,next-performance.now())};run()}
+const beat=()=>60000/S.bpm;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();render()}});
+
+const tempo=()=>'<label for="bpm">Speed <input id="bpm" type="range" min="40" max="120" step="5" value="'+S.bpm+'"><b id="bpmv">'+S.bpm+'</b></label>';
+const parse=l=>l.split(' ').map(t=>{const[n,b,y]=t.split(':');return{p:POS[n],b:+b,y}});
+let notes=[],cur=-1;
+function showNote(i){cur=i;const n=notes[i];panel.querySelectorAll('.line button').forEach((b,j)=>b.classList.toggle('now',j===i));if(n&&!shape){mark=n.p;draw()}if(n)pluck(midi(...n.p),0,.55),hit(n.p[0])}
+
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ const n=[6,5,4,3,2,1,0].map(o=>'<i class="'+(S.days.includes(day(o))?'on':'')+'"></i>').join('');
+ $('week').innerHTML='<span>Last 7 days</span>'+n;
+ const game=S.tab==='games';neck.toggleAttribute('hidden',game);$('buddy').toggleAttribute('hidden',!game);
+ $('stage').className='';shape=null;mark=null;notes=[];cur=-1;
+ ({learn,games,tune})[S.tab]();draw()}
+
+function learn(){const i=S.step,s=STEPS[i];
+ shape=s.hold||(s.seq&&CH[s.seq[0]]?s.seq[0]:null);
+ let h='<div id="path" role="group" aria-label="Lessons">'+STEPS.map((x,j)=>'<button data-step="'+j+'" class="'+(S.done.includes(j)?'done':'')+'"'+(j===i?' aria-current="step"':'')+' aria-label="Lesson '+(j+1)+': '+x.t+(S.done.includes(j)?', done':'')+'">'+(j+1)+'</button>').join('')+'</div><h2>'+s.t+'</h2><p class="say">'+s.s+'</p>';
+ if(s.song){const L=SONGS[s.song].slice(0,s.lines||9).map(parse);let k=0;notes=L.flat();
+  h+='<div class="lines">'+L.map(l=>'<div class="line">'+l.map(n=>'<button data-note="'+(k++)+'" style="background:'+COL[n.p[0]]+'">'+n.y+(s.hold?'':'<small>'+(n.p[1]?'fret '+n.p[1]:'open')+'</small>')+'</button>').join('')+'</div>').join('')+'</div><div class="row"><button class="go" id="song">'+(playing==='song'?'Stop':'Play the song')+'</button>'+(s.hold?'':'<button id="nextn">Next note</button>')+'</div>';
+  if(!s.hold){mark=notes[0].p}}
+ if(s.seq&&!s.song)h+='<div class="row"><div id="big" aria-live="off">'+(CH[s.seq[0]]?s.seq[0]:'Strum')+'</div><div id="beats"><i></i><i></i><i></i><i></i></div></div><p id="nx">'+(s.seq.length>1?'Next: '+s.seq[1]:'')+'</p><div class="row"><button class="go" id="seq">'+(playing==='seq'?'Stop':'Start the beat')+'</button><button id="snd" aria-pressed="'+S.snd+'">Play along with me</button></div>';
+ h+=tempo()+'<p class="tip">'+s.tip+'</p><div class="row"><button id="done" aria-pressed="'+S.done.includes(i)+'">'+(S.done.includes(i)?'We can do this':'Mark as learned')+'</button>'+(i<STEPS.length-1?'<button data-step="'+(i+1)+'">Next lesson</button>':'')+'</div>'+todayBtn();
+ panel.innerHTML=h}
+const todayBtn=()=>'<div class="row"><button id="today" aria-pressed="'+S.days.includes(day())+'">'+(S.days.includes(day())?'Practised today':'We practised today')+'</button><span>'+S.days.length+(S.days.length===1?' day':' days')+' so far</span></div>';
+
+function playSong(){let i=0;const s=STEPS[S.step];$('song').textContent='Stop';loop('song',()=>{if(i>=notes.length)return null;showNote(i);const b=notes[i++].b;
+  if(s.hold){let sum=0;for(let j=0;j<i-1;j++)sum+=notes[j].b;if(sum%1===0)strum(CH[s.hold].f,.14)}
+  return b*beat()})}
+function playSeq(){let b=0;const q=STEPS[S.step].seq;$('seq').textContent='Stop';loop('seq',()=>{const c=q[(b/4|0)%q.length],k=b%4;
+  if(k===0){$('big').textContent=CH[c]?c:'Strum';if(q.length>1)$('nx').textContent='Next: '+q[((b/4|0)+1)%q.length];shape=CH[c]?c:null;draw()}
+  [...$('beats').children].forEach((e,j)=>e.classList.toggle('on',j===k));
+  if(S.snd)strum(CH[c]?CH[c].f:[0,0,0,0]);else pluck(k?84:89,0,.2);b++;return beat()})}
+
+function face(on){$('open').toggleAttribute('hidden',!on);$('shut').toggleAttribute('hidden',on);$('bud').setAttribute('class',on&&playing?'dance':'')}
+function games(){face(true);const f=S.game==='freeze';
+ panel.innerHTML='<div class="row" role="group" aria-label="Game"><button data-game="freeze" aria-pressed="'+f+'">Strum and freeze</button><button data-game="animals" aria-pressed="'+!f+'">Strum like an animal</button></div><div id="big">'+(f?'Ready?':'Which animal?')+'</div><p class="say" id="how">'+(f?'Strum while the music plays. When it stops, freeze like a statue!':'Strum the way each animal would. A new one comes every few seconds.')+'</p><div class="row"><button class="go" id="play">Start</button></div><p class="tip">Parent: '+(f?'join in and be bad at freezing. That is the best part.':'read the animal out loud and make its noise.')+' To make every strum sound good, tune the last string down to G in the Tune tab.</p>'+todayBtn()}
+function playGame(){$('play').textContent='Stop';if(S.game==='freeze'){let left=6+Math.random()*10|0,k=0;loop('game',()=>{
+   if(left>0){if(k++===0||!$('stage').className){$('stage').className='go';$('big').textContent='Strum!';face(true)}strum([0,0,0,3],.3);left--;return 480}
+   $('stage').className='stop';$('big').textContent='Freeze!';face(false);left=6+Math.random()*12|0;k=0;return 3200})}
+ else{let p=-1;loop('game',()=>{let n;do n=Math.random()*4|0;while(n===p);p=n;$('big').textContent=MOODS[n][0];$('how').textContent=MOODS[n][1];face(true);[0,4,7,12].forEach((x,j)=>pluck(60+x,j*.09,.35));return 8000})}}
+
+let mic=null;
+function tune(){panel.innerHTML='<h2>Tune the strings</h2><p class="say">Tap a string to hear its note. Turn the matching peg until your string sounds the same. Turn slowly: tighter is higher.</p><div class="row" id="ts">'+['G','C','E',S.low?'G':'A'].map((n,s)=>'<button data-tone="'+s+'" style="background:'+COL[s]+';border-color:'+COL[s]+';color:#fff;min-width:60px">'+n+'</button>').join('')+'</div><div class="row"><button data-low="0" aria-pressed="'+!S.low+'">Normal: G C E A</button><button data-low="1" aria-pressed="'+S.low+'">Little ones: G C E G</button></div><p class="tip">With G C E G, the open strings already make a C chord, so every strum fits a one-chord song. Tune the last string down from A to G, never up. The lessons use normal tuning.</p>'
+ +(hosted?'<p>No sound on an iPhone? Turn off silent mode.</p>':'<div class="row"><button class="go" id="mic">Listen with the microphone</button><b id="heard" aria-live="off"></b></div><div id="meter" hidden><i></i></div><p>No sound on an iPhone? Turn off silent mode.</p>')}
+function micOff(){mic.getTracks().forEach(t=>t.stop());mic=null;const b=$('mic');if(b){b.textContent='Listen with the microphone';$('meter').hidden=true;$('heard').textContent=''}}
+async function micOn(){try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){$('heard').textContent='The microphone is blocked.';return}
+ if(!$('mic')){micOff();return}
+ const a=audio(),an=a.createAnalyser();an.fftSize=4096;a.createMediaStreamSource(mic).connect(an);const d=new Float32Array(4096),me=mic;$('mic').textContent='Stop listening';$('meter').hidden=false;
+ const tick=()=>{if(mic!==me)return;an.getFloatTimeDomainData(d);const f=pitch(d,a.sampleRate);if(f){const m=69+12*Math.log2(f/440);let s=0;for(let i=1;i<4;i++)if(Math.abs(midi(i,0)-m)<Math.abs(midi(s,0)-m))s=i;const c=Math.round((m-midi(s,0))*100);$('heard').textContent=['G','C','E',S.low?'G':'A'][s]+': '+(Math.abs(c)<6?'in tune!':c<0?'too low, tighten':'too high, loosen');$('meter').firstChild.style.left=50+Math.max(-48,Math.min(48,c/100*48))+'%';}
+  setTimeout(tick,90)};tick()}
+function pitch(d,sr){const N=2048;let e=0;for(let i=0;i<N;i++)e+=d[i]*d[i];if(Math.sqrt(e/N)<.008)return 0;
+ const lo=sr/700|0,hi=Math.min(N-2,sr/150|0),r=[];let best=0;for(let l=lo;l<=hi;l++){let c=0,q=0;for(let i=0;i<N;i++){c+=d[i]*d[i+l];q+=d[i]*d[i]+d[i+l]*d[i+l]}r[l]=2*c/q;if(r[l]>best)best=r[l]}
+ if(best<.8)return 0;for(let l=lo+1;l<hi;l++)if(r[l]>best*.93&&r[l]>=r[l-1]&&r[l]>=r[l+1]){const den=r[l-1]-2*r[l]+r[l+1];return sr/(l+(den?(r[l-1]-r[l+1])/(2*den):0))}return 0}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,was=playing;
+ if(d.tab){stop();S.tab=d.tab;save();render();scrollTo(0,0)}
+ else if(d.step){stop();S.step=+d.step;save();render();const c=panel.querySelector('#path [aria-current]'),p=$('path');p.scrollLeft=c.offsetLeft-p.clientWidth/2}
+ else if(d.note){if(was){stop();$('song').textContent='Play the song'}showNote(+d.note)}
+ else if(d.game){stop();S.game=d.game;save();render()}
+ else if(d.tone)pluck(midi(+d.tone,0),0,.7),hit(+d.tone);
+ else if(d.low){stop();S.low=d.low==='1';save();render()}
+ else if(b.id==='nextn'){stop();$('song').textContent='Play the song';showNote((cur+1)%notes.length)}
+ else if(['song','seq','play'].includes(b.id)){if(was){stop();render()}else({song:playSong,seq:playSeq,play:playGame})[b.id]()}
+ else if(b.id==='snd'){S.snd=!S.snd;b.setAttribute('aria-pressed',S.snd);save()}
+ else if(b.id==='done'){stop();S.done=S.done.includes(S.step)?S.done.filter(x=>x!==S.step):[...S.done,S.step];save();render()}
+ else if(b.id==='today'){stop();const t=day();S.days=S.days.includes(t)?S.days.filter(x=>x!==t):[...S.days,t];save();render()}
+ else if(b.id==='mic'){mic?micOff():micOn()}});
+panel.addEventListener('input',e=>{if(e.target.id==='bpm'){S.bpm=+e.target.value;$('bpmv').textContent=S.bpm;save()}});
+if(!STEPS[S.step])S.step=0;
+render();
+if(!hosted&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
