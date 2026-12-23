@@ -111,7 +111,7 @@ auto:['Turn on the microphone.','Pluck one open string and let it ring. The tune
 one:['Choose the string you want to tune, and turn on the microphone.','Pluck only that string and let it ring.','Turn its peg slowly until the marker is in the green. Pluck again whenever the sound fades.'],
 notes:['Turn on the microphone.','Play one note at a time, on any string and any fret.','The newest note is shown big, and the last few stay in a row below.']},
 hint:{ear:'',auto:'Marker on the left: too low, tighten. On the right: too high, loosen.',one:'Best for new strings, or strings that are far out of tune. Marker on the left: too low, tighten. On the right: too high, loosen.',notes:'It hears single notes, not whole chords.'},
-normal:'Normal: G C E A',low:'Little ones: G C E G',tuneTip:'With G C E G, the open strings already make a C chord, so every strum fits a one-chord song. Tune the last string down from A to G, never up. The lessons use normal tuning.',silent:'No sound on an iPhone? Turn off silent mode.',mic:'Turn on the microphone',micStop:'Turn off the microphone',blocked:'The microphone is blocked. Allow it in your browser settings.',listening:'Listening… pluck a string',again:'Pluck again to keep going',level:'Sound level',names:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'],inTune:'in tune!',tooLow:'too low, tighten',tooHigh:'too high, loosen'},
+normal:'Normal: G C E A',low:'Little ones: G C E G',tuneTip:'With G C E G, the open strings already make a C chord, so every strum fits a one-chord song. Tune the last string down from A to G, never up. The lessons use normal tuning.',silent:'No sound on an iPhone? Turn off silent mode.',mic:'Turn on the microphone',micStop:'Turn off the microphone',blocked:'The microphone is blocked. Allow it in your browser settings.',listening:'Listening… pluck a string',again:'Pluck again to keep going',unclear:'I hear sound, but no clear note. Move closer and pluck one string.',level:'Sound level',names:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'],inTune:'in tune!',tooLow:'too low, tighten',tooHigh:'too high, loosen'},
 hu:{title:'Ukulele idő',week:'Utolsó 7 nap',language:'Nyelv',neck:'Ukulele nyaka. Koppints a húrokra, vagy húzd végig rajtuk az ujjad.',buddy:'Táncoló ukulele',sections:'Részek',nav:{learn:'Tanulás',games:'Kicsiknek',tune:'Hangolás'},
 steps:[
 ['Pengesd meg az üres húrokat','Húzd végig a hüvelykujjadat lefelé mind a négy húron, minden ütésre egyszer.','Szülőnek: eleinte te tartsd a hangszer nyakát. Az egyenletes ütem fontosabb, mint a szép hang.'],
@@ -132,7 +132,7 @@ auto:['Kapcsold be a mikrofont.','Pengess meg egy üres húrt, és hagyd csengen
 one:['Válaszd ki a húrt, amelyiket hangolni szeretnéd, és kapcsold be a mikrofont.','Csak ezt a húrt pengesd meg, és hagyd csengeni.','Lassan tekerd a húr kulcsát, amíg a jelölő a zöld részre nem ér. Ha elhalkul a hang, pengesd meg újra.'],
 notes:['Kapcsold be a mikrofont.','Egyszerre egy hangot játssz, bármelyik húron, bármelyik bundnál.','A legújabb hang nagyban látszik, az utolsó néhány pedig alatta, egy sorban.']},
 hint:{ear:'',auto:'Ha a jelölő balra van, túl mély: feszítsd. Ha jobbra, túl magas: lazítsd.',one:'Új vagy nagyon elhangolódott húrokhoz ez a legjobb. Ha a jelölő balra van, túl mély: feszítsd. Ha jobbra, túl magas: lazítsd.',notes:'Egyes hangokat ismer fel, egész akkordokat nem.'},
-normal:'Normál: G C E A',low:'Kicsiknek: G C E G',tuneTip:'G C E G hangolással az üres húrok már C akkordot adnak, így minden pengetés illik egy egyakkordos dalhoz. Az utolsó húrt A-ról lefelé hangold G-re, soha ne felfelé. A leckék a normál hangolást használják.',silent:'Nincs hang iPhone-on? Kapcsold ki a néma módot.',mic:'Mikrofon bekapcsolása',micStop:'Mikrofon kikapcsolása',blocked:'A mikrofon le van tiltva. Engedélyezd a böngésző beállításaiban.',listening:'Figyelek… pengess meg egy húrt',again:'Pengesd meg újra a folytatáshoz',level:'Hangerő',names:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B','H'],inTune:'pont jó!',tooLow:'túl mély, feszítsd',tooHigh:'túl magas, lazítsd'}};
+normal:'Normál: G C E A',low:'Kicsiknek: G C E G',tuneTip:'G C E G hangolással az üres húrok már C akkordot adnak, így minden pengetés illik egy egyakkordos dalhoz. Az utolsó húrt A-ról lefelé hangold G-re, soha ne felfelé. A leckék a normál hangolást használják.',silent:'Nincs hang iPhone-on? Kapcsold ki a néma módot.',mic:'Mikrofon bekapcsolása',micStop:'Mikrofon kikapcsolása',blocked:'A mikrofon le van tiltva. Engedélyezd a böngésző beállításaiban.',listening:'Figyelek… pengess meg egy húrt',again:'Pengesd meg újra a folytatáshoz',unclear:'Hallok valamit, de nem tiszta a hang. Gyere közelebb, és pengess meg egy húrt.',level:'Hangerő',names:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B','H'],inTune:'pont jó!',tooLow:'túl mély, feszítsd',tooHigh:'túl magas, lazítsd'}};
 let S={tab:'learn',step:0,done:[],days:[],bpm:70,snd:true,low:false,game:'freeze',tmode:'',str:0,lang:/^hu/i.test(navigator.language)?'hu':'en'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('uke')||'{}'))}catch(e){}
 if(!TX[S.lang])S.lang='en';
@@ -143,7 +143,7 @@ const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYe
 // sound: plucked string
 let ac,bufs={};
 function audio(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
-function pluck(m,delay=0,vol=.5){const a=audio();if(mic)deaf=performance.now()+1900;if(!bufs[m]){
+function pluck(m,delay=0,vol=.5){const a=audio();if(!bufs[m]){
   const f=440*2**((m-69)/12),sr=a.sampleRate,n=sr*1.8|0,b=a.createBuffer(1,n,sr),d=b.getChannelData(0),p=sr/f-.5,k=Math.floor(p),fr=p-k;
   const seed=[];let l=0;for(let i=0;i<=k+1;i++){l=l*.55+(Math.random()*2-1)*.45;seed.push(l)}
   const y=i=>i<0?0:d[i];
@@ -219,7 +219,7 @@ function playGame(){$('play').textContent=W.stop;if(S.game==='freeze'){let left=
  else{let p=-1;loop('game',()=>{let n;do n=Math.random()*4|0;while(n===p);p=n;$('big').textContent=W.moods[n][0];$('how').textContent=W.moods[n][1];face(true);[0,4,7,12].forEach((x,j)=>pluck(60+x,j*.09,.35));return 8000})}}
 
 // tuner
-let mic=null,micBusy=false,micSrc=null,deaf=0,heardNotes=[];
+let mic=null,micBusy=false,micSrc=null,heardNotes=[];
 const MODES=hosted?['ear']:['auto','one','notes','ear'];
 const strName=s=>s===3&&S.low?'G':NAMES[s];
 function tune(){const M=MODES.includes(S.tmode)?S.tmode:MODES[0],on=!!mic,btn=(s,extra)=>'<button data-tone="'+s+'"'+extra+' style="background:'+COL[s]+';border-color:'+COL[s]+';color:#fff;min-width:60px">'+strName(s)+'</button>';
@@ -236,21 +236,23 @@ async function micOn(){if(micBusy)return;micBusy=true;const a=audio();$('err').t
  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){if($('err'))$('err').textContent=W.blocked;return}finally{micBusy=false}
  if(!$('mic')){st.getTracks().forEach(t=>t.stop());return}
  audio();mic=st;tune();$('listen').scrollIntoView({block:'center'});
- // cut rumble and hiss, so a fading note can still be read
- const hp=a.createBiquadFilter(),lp=a.createBiquadFilter(),an=a.createAnalyser();hp.type='highpass';hp.frequency.value=130;lp.type='lowpass';lp.frequency.value=1500;an.fftSize=4096;
- micSrc=a.createMediaStreamSource(st);micSrc.connect(hp).connect(lp).connect(an);
- const d=new Float32Array(4096);let run=[],lastAt=0,prev=0,fresh=true;
+ // iPhones give a very quiet signal here, so the limits below are low on purpose
+ const hp=a.createBiquadFilter(),an=a.createAnalyser();hp.type='highpass';hp.frequency.value=130;an.fftSize=FN;
+ micSrc=a.createMediaStreamSource(st);micSrc.connect(hp).connect(an);
+ const d=new Float32Array(FN);let run=[],lastAt=0,avg=0,fresh=true,hitAt=0,noisy=0;
  const tick=()=>{if(mic!==st)return;setTimeout(tick,60);if(!$('listen'))return;
-  an.getFloatTimeDomainData(d);const now=performance.now();let e=0;for(let i=2048;i<4096;i++)e+=d[i]*d[i];const v=Math.sqrt(e/2048);
-  $('level').firstChild.style.width=Math.max(0,Math.min(100,(20*Math.log10(v+1e-6)+66)*2))+'%';
-  if(now<deaf){run=[];prev=v;return}                        // the app itself is playing a note
-  if(v>prev*1.8&&v>.004){run=[];fresh=true}prev=v;          // a new pluck
-  const f=v>.0012?pitch(d,a.sampleRate):0;
-  if(!f){run=[];if(lastAt&&now-lastAt>900&&!$('listen').className){$('listen').className='old';fresh=true;if(S.tmode!=='notes')$('heard').textContent=W.again}return}
-  const m=69+12*Math.log2(f/440),mid=()=>[...run].sort((x,y)=>x-y)[run.length>>1];
-  if(run.length&&Math.abs(m-mid())>.6)run=[];run.push(m);if(run.length>7)run.shift();
-  if(run.length<3)return;                                    // three readings must agree
-  lastAt=now;$('listen').className='';show(mid(),fresh);fresh=false};
+  if(a.state!=='running')a.resume().catch(()=>{});
+  an.getFloatTimeDomainData(d);const now=performance.now();let e=0;for(let i=FN-2048;i<FN;i++)e+=d[i]*d[i];const v=Math.sqrt(e/2048);
+  $('level').firstChild.style.width=Math.max(0,Math.min(100,(20*Math.log10(v+1e-6)+80)*1.7))+'%';
+  if(v>avg*2.2&&v>.0003&&now-hitAt>350){run=[];fresh=true;hitAt=now}avg=avg*.7+v*.3;   // a new pluck
+  if(now-hitAt<150)return;                                   // let the old note leave the window
+  const f=v>.0001?pitch(d,a.sampleRate):0;run.push(f?69+12*Math.log2(f/440):0);if(run.length>5)run.shift();
+  const m=run.at(-1),same=m?run.filter(x=>Math.abs(x-m)<.5).sort((x,y)=>x-y):[];
+  if(same.length>2){lastAt=now;noisy=0;$('listen').className='';show(same[same.length>>1],fresh);fresh=false;return}
+  if(now-lastAt<900)return;
+  noisy=v>.0015?noisy+1:0;
+  if(lastAt&&!$('listen').className){$('listen').className='old';fresh=true}
+  if(S.tmode!=='notes'||!lastAt)$('heard').textContent=noisy>40?W.unclear:lastAt?W.again:W.listening};
  tick()}
 function show(m,fresh){let c;
  if(S.tmode==='notes'){const n=Math.round(m),t=W.names[n%12];c=Math.round((m-n)*100);$('heard').textContent=c?(c>0?'+':'−')+Math.abs(c)+' cent':'0 cent';
@@ -259,9 +261,18 @@ function show(m,fresh){let c;
  else{let s=S.tmode==='one'?S.str:0;if(S.tmode!=='one')for(let i=1;i<4;i++)if(Math.abs(midi(i,0)-m)<Math.abs(midi(s,0)-m))s=i;
   c=Math.round((m-midi(s,0))*100);$('big').textContent=strName(s);$('heard').textContent=Math.abs(c)<6?W.inTune:c<0?W.tooLow:W.tooHigh}
  const w=S.tmode==='notes'?50:100;$('meter').firstChild.style.left=50+Math.max(-48,Math.min(48,c/w*48))+'%'}
-function pitch(d,sr){const N=2048,o=4096-N-Math.ceil(sr/150)-2,lo=sr/1000|0,hi=Math.ceil(sr/150),r=[];let best=0;
- for(let l=lo;l<=hi;l++){let c=0,q=0;for(let i=o;i<o+N;i++){c+=d[i]*d[i+l];q+=d[i]*d[i]+d[i+l]*d[i+l]}r[l]=2*c/q;if(l>lo&&r[l]>best&&r[l]>=r[l-1])best=r[l]}
- if(best<.75)return 0;for(let l=lo+1;l<hi;l++)if(r[l]>best*.93&&r[l]>=r[l-1]&&r[l]>=r[l+1]){const den=r[l-1]-2*r[l]+r[l+1];return sr/(l+(den?(r[l-1]-r[l+1])/(2*den):0))}return 0}
+// Finds the note as the strongest set of harmonics in the spectrum. Copes with room noise and other strings ringing along.
+const FN=8192,fr=new Float32Array(FN),fi=new Float32Array(FN),mag=new Float32Array(FN/2);
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let L=2;L<=n;L<<=1){const a=-2*Math.PI/L,H=L>>1;for(let k=0;k<H;k++){const c=Math.cos(a*k),s=Math.sin(a*k);for(let i=k;i<n;i+=L){const x=re[i+H]*c-im[i+H]*s,y=re[i+H]*s+im[i+H]*c;re[i+H]=re[i]-x;im[i+H]=im[i]-y;re[i]+=x;im[i]+=y}}}}
+function pitch(d,sr){for(let i=0;i<FN;i++){fr[i]=d[i]*(.5-.5*Math.cos(2*Math.PI*i/FN));fi[i]=0}fft(fr,fi);for(let i=0;i<FN/2;i++)mag[i]=Math.hypot(fr[i],fi[i]);
+ const hz=sr/FN,lo=Math.floor(180/hz),hi=Math.ceil(1000/hz),near=b=>{b=Math.round(b);return b+2<FN/2?Math.max(mag[b-2],mag[b-1],mag[b],mag[b+1],mag[b+2]):0};
+ const floor=[...mag.slice(lo,Math.ceil(2500/hz))].sort((a,b)=>a-b),mid=floor[floor.length>>1]+1e-9;
+ let top=0;for(let b=lo;b<hi;b++)top=Math.max(top,mag[b]);
+ let best=0,at=0;for(let b=lo;b<hi;b++){if(mag[b]<=mag[b-1]||mag[b]<mag[b+1]||mag[b]<top*.08||mag[b]<mid*5)continue;
+  let s=0;for(let h=1,w=1;h<6;h++,w*=.8)s+=w*Math.sqrt(near(b*h));if(s>best){best=s;at=b}}
+ if(!at||near(at)+near(at*2)+near(at*3)<mid*9)return 0;
+ const l=Math.log(mag[at-1]+1e-12),c=Math.log(mag[at]),r=Math.log(mag[at+1]+1e-12);return(at+.5*(l-r)/(l-2*c+r))*hz}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,was=playing;
  if(d.tab){stop();S.tab=d.tab;save();render();scrollTo(0,0)}
