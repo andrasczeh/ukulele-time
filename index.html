@@ -261,18 +261,27 @@ function show(m,fresh){let c;
  else{let s=S.tmode==='one'?S.str:0;if(S.tmode!=='one')for(let i=1;i<4;i++)if(Math.abs(midi(i,0)-m)<Math.abs(midi(s,0)-m))s=i;
   c=Math.round((m-midi(s,0))*100);$('big').textContent=strName(s);$('heard').textContent=Math.abs(c)<6?W.inTune:c<0?W.tooLow:W.tooHigh}
  const w=S.tmode==='notes'?50:100;$('meter').firstChild.style.left=50+Math.max(-48,Math.min(48,c/w*48))+'%'}
-// Finds the note as the strongest set of harmonics in the spectrum. Copes with room noise and other strings ringing along.
+// Two ways to find the note. A clean sound repeats exactly, so the repeat length gives the note, even when a phone speaker drops the low end.
+// Otherwise (room noise, other strings ringing along) look for the set of overtones that fits best.
 const FN=8192,fr=new Float32Array(FN),fi=new Float32Array(FN),mag=new Float32Array(FN/2);
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
  for(let L=2;L<=n;L<<=1){const a=-2*Math.PI/L,H=L>>1;for(let k=0;k<H;k++){const c=Math.cos(a*k),s=Math.sin(a*k);for(let i=k;i<n;i+=L){const x=re[i+H]*c-im[i+H]*s,y=re[i+H]*s+im[i+H]*c;re[i+H]=re[i]-x;im[i+H]=im[i]-y;re[i]+=x;im[i]+=y}}}}
-function pitch(d,sr){for(let i=0;i<FN;i++){fr[i]=d[i]*(.5-.5*Math.cos(2*Math.PI*i/FN));fi[i]=0}fft(fr,fi);for(let i=0;i<FN/2;i++)mag[i]=Math.hypot(fr[i],fi[i]);
- const hz=sr/FN,lo=Math.floor(180/hz),hi=Math.ceil(1000/hz),near=b=>{b=Math.round(b);return b+2<FN/2?Math.max(mag[b-2],mag[b-1],mag[b],mag[b+1],mag[b+2]):0};
- const floor=[...mag.slice(lo,Math.ceil(2500/hz))].sort((a,b)=>a-b),mid=floor[floor.length>>1]+1e-9;
- let top=0;for(let b=lo;b<hi;b++)top=Math.max(top,mag[b]);
- let best=0,at=0;for(let b=lo;b<hi;b++){if(mag[b]<=mag[b-1]||mag[b]<mag[b+1]||mag[b]<top*.08||mag[b]<mid*5)continue;
-  let s=0;for(let h=1,w=1;h<6;h++,w*=.8)s+=w*Math.sqrt(near(b*h));if(s>best){best=s;at=b}}
- if(!at||near(at)+near(at*2)+near(at*3)<mid*9)return 0;
- const l=Math.log(mag[at-1]+1e-12),c=Math.log(mag[at]),r=Math.log(mag[at+1]+1e-12);return(at+.5*(l-r)/(l-2*c+r))*hz}
+function pitch(d,sr){return repeat(d,sr)||overtones(d,sr)}
+function repeat(d,sr){const N=2048,lo=sr/1000|0,hi=Math.ceil(sr/150),o=d.length-N-hi-2,r=[];let best=0;
+ for(let l=lo;l<=hi;l++){let c=0,q=0;for(let i=o;i<o+N;i++){c+=d[i]*d[i+l];q+=d[i]*d[i]+d[i+l]*d[i+l]}r[l]=2*c/q;if(l>lo&&r[l]>best&&r[l]>=r[l-1])best=r[l]}
+ if(best<.88)return 0;for(let l=lo+1;l<hi;l++)if(r[l]>best*.95&&r[l]>=r[l-1]&&r[l]>=r[l+1]){const den=r[l-1]-2*r[l]+r[l+1];return sr/(l+(den?(r[l-1]-r[l+1])/(2*den):0))}return 0}
+function overtones(d,sr){for(let i=0;i<FN;i++){fr[i]=d[i]*(.5-.5*Math.cos(2*Math.PI*i/FN));fi[i]=0}fft(fr,fi);for(let i=0;i<FN/2;i++)mag[i]=Math.hypot(fr[i],fi[i]);
+ const hz=sr/FN,at=b=>{b=Math.round(b);return b+2<FN/2?Math.max(mag[b-1],mag[b],mag[b+1]):0},all=[...mag.slice(Math.floor(180/hz),Math.ceil(2500/hz))].sort((a,b)=>a-b),mid=all[all.length>>1]+1e-9;
+ // real peaks, placed between bins
+ const pk=[];for(let b=Math.floor(180/hz);b<3000/hz;b++)if(mag[b]>mag[b-1]&&mag[b]>=mag[b+1]&&mag[b]>mid*5){const l=Math.log(mag[b-1]+1e-12),c=Math.log(mag[b]),r=Math.log(mag[b+1]+1e-12);pk.push([(b+.5*(l-r)/(l-2*c+r))*hz,mag[b]])}
+ pk.sort((x,y)=>y[1]-x[1]);pk.length=Math.min(pk.length,8);if(!pk.length||pk[0][1]<mid*7)return 0;
+ // Each peak may be the note or one of its overtones. The right note has energy on its overtones and little halfway between them.
+ let best=0,f0=0;for(const[p]of pk)for(let k=1;k<5;k++){const f=p/k;if(f<180||f>1000)continue;let s=0;
+  for(let h=1,w=1;h<7;h++,w*=.8)s+=w*(Math.sqrt(at(f*h/hz))-.6*Math.sqrt(at(f*(h-.5)/hz)));
+  if(s>best*1.001){best=s;f0=f}}
+ if(!f0)return 0;
+ let sum=0,wt=0;for(const[p,m]of pk){const h=Math.round(p/f0);if(h>0&&h<5&&Math.abs(p/h/f0-1)<.012){const w=m/h;sum+=w*p/h;wt+=w}}
+ return wt?sum/wt:f0}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,was=playing;
  if(d.tab){stop();S.tab=d.tab;save();render();scrollTo(0,0)}
