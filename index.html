@@ -26,7 +26,8 @@ header{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;al
 h1{font-size:32px}
 #week{display:flex;gap:5px;align-items:center;font-size:14px}
 #week i{width:18px;height:18px;border-radius:50%;border:2px solid var(--main)}#week i.on{background:var(--hot);border-color:var(--hot)}
-#tools{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+#tv{font-size:16px;min-height:44px;padding:4px 14px}
+#tools{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 #lang{font:inherit;font-weight:700;font-size:16px;color:var(--ink);background:var(--card);min-height:44px;padding:4px 10px;border:2px solid var(--main);border-radius:22px;cursor:pointer}
 main{max-width:1100px;margin:auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(86px + var(--low)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 #stage{border-radius:28px;background:#0f6b73;display:flex;justify-content:center;overflow:hidden;transition:background .2s}
@@ -50,7 +51,7 @@ main{max-width:1100px;margin:auto;padding:0 max(16px,env(safe-area-inset-right,0
 #buddy g.dance{animation:sway .6s ease-in-out infinite alternate;transform-origin:200px 330px}@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @media(min-width:760px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#stage{position:sticky;top:12px}#stage svg{height:min(72vh,600px)}}
 </style>
-<header><h1 id="title">Ukulele time</h1><div id="tools"><div id="week"></div><select id="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="hu" lang="hu">Magyar</option></select></div></header>
+<header><h1 id="title">Ukulele time</h1><div id="tools"><div id="week"></div><select id="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="hu" lang="hu">Magyar</option></select><button id="tv">TV mode</button></div></header>
 <main>
 <div id="stage">
 <svg id="neck" viewBox="0 0 320 400" role="img" aria-label="Ukulele neck. Tap or swipe across the strings to play."></svg>
@@ -88,10 +89,29 @@ nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:2px solid va
 /* keep the buttons clear of the iPhone home bar */
 :root{--low:max(14px,calc(env(safe-area-inset-bottom,0px) + 8px))}@media(display-mode:standalone) and (pointer:coarse){:root{--low:max(30px,calc(env(safe-area-inset-bottom,0px) + 8px))}}
 nav button{flex:1;max-width:190px;border-color:transparent;padding:6px}
+#tvoff,#tvhint{display:none}
+/* TV mode: picture on one side, big words on the other, controls hide while something plays */
+body.tv{overflow:hidden}
+body.tv header,body.tv .tip,body.tv #path,body.tv #done,body.tv label,body.tv .row:has(#today),body.tv .row:has([data-low]),body.tv #panel>p:not(.say):not(#err):not(#nx),body.tv #panel:has(#listen:not([hidden])) #howto{display:none}
+body.tv main{position:fixed;inset:0;max-width:none;margin:0;gap:3vh 3vw;padding:3vh max(3vw,env(safe-area-inset-right,0px)) max(3vh,env(safe-area-inset-bottom,0px)) max(3vw,env(safe-area-inset-left,0px));grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+body.tv #stage{position:static;height:100%}body.tv #stage svg{height:100%;min-height:0}
+body.tv #panel{align-content:safe center;gap:3vh;overflow-y:auto;padding:4px}
+body.tv h2{font-size:clamp(22px,6.5vh,90px)}body.tv .say,body.tv #howto,body.tv #nx,body.tv #heard{font-size:clamp(17px,5vh,60px);max-width:none}
+body.tv #big{font-size:clamp(40px,14vh,190px)}body.tv #listen #big{font-size:clamp(60px,24vh,300px)}
+body.tv #panel button{font-size:clamp(16px,4.4vh,48px);border-radius:99px}body.tv #panel .line button{font-size:clamp(14px,4vh,48px);border-radius:14px;min-height:40px;padding:1px 7px}body.tv .line small{font-size:.75em}
+body.tv #beats i{width:max(26px,7vh);height:max(26px,7vh)}body.tv #meter{height:max(22px,6vh)}body.tv #meter i{height:calc(100% + 10px)}
+body.tv nav{inset:0 0 auto 50%;border:0;border-radius:0 0 0 22px;z-index:2;padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px 10px;gap:4px}
+body.tv nav button{font-size:clamp(15px,3.4vh,34px);padding:4px}body.tv #tvoff{display:block;border-color:var(--main)}
+body.tv nav{transition:opacity .3s}body.tv.idle nav{opacity:0;pointer-events:none}body.tv.idle #panel .row:not(#ts) button,body.tv.idle #panel:has(.lines) :is(h2,.say),body.tv.idle #panel:has(#listen) h2{display:none}
+/* leave room for the menu while it shows, and keep Start above long content */
+@media(orientation:landscape){body.tv:not(.idle) #panel{padding-top:calc(max(58px,3.4vh + 34px) + env(safe-area-inset-top,0px) - 3vh + 14px)}}
+body.tv h2{order:-3}body.tv .say:not(#how),body.tv #modes{order:-2}body.tv .row:has(#song),body.tv .row:has(#mic),body.tv .row:has(#seq),body.tv #ts{order:-1}body.tv .row:has([data-game]){order:-4}
+@media(orientation:portrait){body.tv main{grid-template:minmax(0,1fr) minmax(0,1.1fr)/minmax(0,1fr);padding-top:calc(70px + env(safe-area-inset-top,0px));padding-bottom:84px}body.tv nav{left:0;border-radius:0}body.tv h2,body.tv #big{font-size:36px}body.tv #listen #big{font-size:60px}body.tv #panel .line button{font-size:16px}
+body.tv #tvhint{display:block;position:fixed;inset:auto 16px max(24px,env(safe-area-inset-bottom,0px));text-align:center;font-weight:700}}
 </style>
 <section id="panel"></section>
 </main>
-<nav aria-label="Sections"><button data-tab="learn">Learn</button><button data-tab="games">Little ones</button><button data-tab="tune">Tune</button></nav>
+<nav aria-label="Sections"><button data-tab="learn">Learn</button><button data-tab="games">Little ones</button><button data-tab="tune">Tune</button><button id="tvoff">Exit TV</button></nav><p id="tvhint"></p>
 <script>
 {
 const $=i=>document.getElementById(i),panel=$('panel'),neck=$('neck');
@@ -106,7 +126,7 @@ janos:['C:1:Já D:1:nos E:1:bá C:1:csi C:1:Já D:1:nos E:1:bá C:1:csi','E:1:ke
 const STEPS=[{seq:['open']},{seq:['C']},{seq:['C'],song:'janos',hold:'C'},{song:'boci',lines:1},{song:'boci'},{seq:['Am']},{seq:['C','Am']},{seq:['F']},{seq:['C','Am','F','C']}];
 // All visible text. To add a language, copy a block here and add it to the #lang list.
 const TX={
-en:{title:'Ukulele time',week:'Last 7 days',language:'Language',neck:'Ukulele neck. Tap or swipe across the strings to play.',buddy:'A dancing ukulele',sections:'Sections',nav:{learn:'Learn',games:'Little ones',tune:'Tune'},
+en:{title:'Ukulele time',week:'Last 7 days',language:'Language',neck:'Ukulele neck. Tap or swipe across the strings to play.',buddy:'A dancing ukulele',sections:'Sections',tv:'TV mode',tvOff:'Exit TV',tvHint:'Turn the phone sideways to fill the TV.',nav:{learn:'Learn',games:'Little ones',tune:'Tune'},
 steps:[
 ['Strum the open strings','Brush down across all four strings with your thumb, once on every beat.','Parent: hold the neck for them at first. A steady beat matters more than a nice sound.'],
 ['Your first chord: C','Put your ring finger on the third fret of the green A string. Strum all four strings.','Parent: if a string buzzes, move the fingertip closer to the fret wire, and press with the tip.'],
@@ -127,7 +147,7 @@ one:['Choose the string you want to tune, and turn on the microphone.','Pluck on
 notes:['Turn on the microphone.','Play one note at a time, on any string and any fret.','The newest note is shown big, and the last few stay in a row below.']},
 hint:{ear:'',auto:'Marker on the left: too low, tighten. On the right: too high, loosen.',one:'Best for new strings, or strings that are far out of tune. Marker on the left: too low, tighten. On the right: too high, loosen.',notes:'It hears single notes, not whole chords.'},
 normal:'Normal: G C E A',low:'Little ones: G C E G',tuneTip:'With G C E G, the open strings already make a C chord, so every strum fits a one-chord song. Tune the last string down from A to G, never up. The lessons use normal tuning.',silent:'No sound on an iPhone? Turn off silent mode.',mic:'Turn on the microphone',micStop:'Turn off the microphone',blocked:'The microphone is blocked. Allow it in your browser settings.',listening:'Listening… pluck a string',again:'Pluck again to keep going',unclear:'I hear sound, but no clear note. Move closer and pluck one string.',level:'Sound level',names:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'],inTune:'in tune!',tooLow:'too low, tighten',tooHigh:'too high, loosen'},
-hu:{title:'Ukulele idő',week:'Utolsó 7 nap',language:'Nyelv',neck:'Ukulele nyaka. Koppints a húrokra, vagy húzd végig rajtuk az ujjad.',buddy:'Táncoló ukulele',sections:'Részek',nav:{learn:'Tanulás',games:'Kicsiknek',tune:'Hangolás'},
+hu:{title:'Ukulele idő',week:'Utolsó 7 nap',language:'Nyelv',neck:'Ukulele nyaka. Koppints a húrokra, vagy húzd végig rajtuk az ujjad.',buddy:'Táncoló ukulele',sections:'Részek',tv:'TV mód',tvOff:'Kilépés',tvHint:'Fordítsd el a telefont, hogy kitöltse a tévét.',nav:{learn:'Tanulás',games:'Kicsiknek',tune:'Hangolás'},
 steps:[
 ['Pengesd meg az üres húrokat','Húzd végig a hüvelykujjadat lefelé mind a négy húron, minden ütésre egyszer.','Szülőnek: eleinte te tartsd a hangszer nyakát. Az egyenletes ütem fontosabb, mint a szép hang.'],
 ['Az első akkordod: C','Tedd a gyűrűsujjadat a zöld A-húr harmadik bundjához. Pengesd meg mind a négy húrt.','Szülőnek: ha egy húr zizeg, tegye az ujját közelebb a fémcsíkhoz, és az ujja hegyével nyomja le a húrt.'],
@@ -204,10 +224,21 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;sta
 const tempo=()=>'<label for="bpm">'+W.speed+' <input id="bpm" type="range" min="40" max="120" step="5" value="'+S.bpm+'"><b id="bpmv">'+S.bpm+'</b></label>';
 const parse=l=>l.split(' ').map(t=>{const[n,b,y]=t.split(':');return{p:POS[n],b:+b,y}});
 let notes=[],cur=-1;
-function showNote(i){cur=i;const n=notes[i];panel.querySelectorAll('.line button').forEach((b,j)=>b.classList.toggle('now',j===i));if(n&&!shape){mark=n.p;draw()}if(n)pluck(midi(...n.p),0,.55),hit(n.p[0])}
+function showNote(i){cur=i;const n=notes[i];panel.querySelectorAll('.line button').forEach((b,j)=>{b.classList.toggle('now',j===i);if(j===i&&tvOn())b.scrollIntoView({block:'nearest'})});if(n&&!shape){mark=n.p;draw()}if(n)pluck(midi(...n.p),0,.55),hit(n.p[0])}
 
-function setLang(){W=TX[S.lang];document.documentElement.lang=S.lang;document.title=$('title').textContent=W.title;$('lang').value=S.lang;$('lang').setAttribute('aria-label',W.language);neck.setAttribute('aria-label',W.neck);$('buddy').setAttribute('aria-label',W.buddy);document.querySelector('nav').setAttribute('aria-label',W.sections);document.querySelectorAll('nav button').forEach(b=>b.textContent=W.nav[b.dataset.tab])}
+function setLang(){W=TX[S.lang];document.documentElement.lang=S.lang;document.title=$('title').textContent=W.title;$('lang').value=S.lang;$('lang').setAttribute('aria-label',W.language);neck.setAttribute('aria-label',W.neck);$('buddy').setAttribute('aria-label',W.buddy);document.querySelector('nav').setAttribute('aria-label',W.sections);document.querySelectorAll('nav [data-tab]').forEach(b=>b.textContent=W.nav[b.dataset.tab]);$('tv').textContent=W.tv;$('tvoff').textContent=W.tvOff;$('tvhint').textContent=W.tvHint}
+// TV mode
+let idleT=0,lock=null;const tvOn=()=>document.body.classList.contains('tv');
+function wake(){clearTimeout(idleT);document.body.classList.remove('idle');if(tvOn())idleT=setTimeout(()=>{if(playing||mic)document.body.classList.add('idle')},4000)}
+async function awake(){try{if(tvOn()&&!document.hidden){const l=await navigator.wakeLock.request('screen');if(tvOn()){lock?.release();lock=l}else l.release()}}catch(e){}}   // keep the screen on
+function tv(on){if(on===tvOn())return;document.body.classList.toggle('tv',on);scrollTo(0,0);wake();
+ if(on){awake();document.documentElement.requestFullscreen?.().catch(()=>{})}
+ else{lock?.release();lock=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)tv(false)});
+document.addEventListener('visibilitychange',awake);
+document.addEventListener('pointerdown',e=>{if(!neck.contains(e.target))wake()});document.addEventListener('keydown',wake);
 function render(){
+ wake();
  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  const n=[6,5,4,3,2,1,0].map(o=>'<i class="'+(S.days.includes(day(o))?'on':'')+'"></i>').join('');
  $('week').innerHTML='<span>'+W.week+'</span>'+n;
@@ -325,7 +356,8 @@ function overtones(d,sr,top){for(let i=0;i<FN;i++){fr[i]=d[i]*(.5-.5*Math.cos(2*
  return wt?sum/wt:f0}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,was=playing;
- if(d.tab){stop();S.tab=d.tab;save();render();scrollTo(0,0)}
+ if(b.id==='tv'||b.id==='tvoff')tv(b.id==='tv');
+ else if(d.tab){stop();S.tab=d.tab;save();render();scrollTo(0,0)}
  else if(d.step){stop();S.step=+d.step;save();render();const c=panel.querySelector('#path [aria-current]'),p=$('path');p.scrollLeft=c.offsetLeft-p.clientWidth/2}
  else if(d.note){if(was){stop();$('song').textContent=W.playSong}showNote(+d.note)}
  else if(d.game){stop();S.game=d.game;save();render()}
